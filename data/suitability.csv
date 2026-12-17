@@ -1,0 +1,82 @@
+family,role,indicator,type,allowed,note,concerns
+Evolutionary computation,OPT,objective_definable,required,explicit,an evaluation function is required [S],problem
+Evolutionary computation,OPT,evaluation_cost,caution,low|medium,evaluation must be fast enough for repeated population-based search [S],problem
+Evolutionary computation,GEN,objective_definable,required,explicit,an evaluation function is required [S],problem
+Evolutionary computation,GEN,evaluation_cost,caution,low|medium,evaluation must be fast enough for repeated population-based search [S],problem
+Evolutionary computation,DIV,objective_definable,required,explicit,an evaluation function is required [S],problem
+Evolutionary computation,DIV,evaluation_cost,caution,low|medium,evaluation must be fast enough for repeated population-based search [S],problem
+Evolutionary computation,OPT,solution_space,required,single optimum|multiple solutions,[S],problem
+Evolutionary computation,GEN,solution_space,caution,multiple solutions|open-ended|behavioural diversity,"generated artefacts are usually many, a single best artefact is treated as optimisation [O]",problem
+Evolutionary computation,DIV,solution_space,required,behavioural diversity,conditional role: diversity preservation only [S],problem
+Evolutionary search for novelty and diversity,DIV,objective_definable,required,explicit|none,"novelty search needs no objective, QD needs a quality measure [S]",problem
+Evolutionary search for novelty and diversity,DIV,solution_space,required,behavioural diversity,[S],problem
+Evolutionary search for novelty and diversity,DIV,behaviour_descriptor_definable,required,yes,[S],representation
+Evolutionary search for novelty and diversity,DIV,behaviour_space_bounded,caution,yes,"required for grid-based MAP-Elites, not for every novelty search variant [S]",representation
+Evolutionary search for novelty and diversity,DIV,evaluation_cost,caution,low|medium,filling a map required millions of evaluations [S],problem
+Evolutionary search for novelty and diversity,OPT,objective_definable,required,explicit,[S],problem
+Evolutionary search for novelty and diversity,OPT,behaviour_descriptor_definable,required,yes,[S],representation
+Cellular automata,EXP,structural_regularity,required,yes,lattice with identical sites [S],representation
+Cellular automata,EXP,spatially_explicit,required,yes,[S],representation
+Cellular automata,GEN,structural_regularity,required,yes,lattice with identical sites [S],representation
+Cellular automata,GEN,spatially_explicit,required,yes,[S],representation
+Cellular automata,GEN,substrate,required,software,"discrete in space, time and state [S]",problem
+Cellular automata,CMP,structural_regularity,required,yes,lattice with identical sites [S],representation
+Cellular automata,CMP,spatially_explicit,required,yes,[S],representation
+Cellular automata,CMP,substrate,required,software,"discrete in space, time and state [S]",problem
+Cellular automata,DEC,structural_regularity,required,yes,lattice with identical sites [S],representation
+Cellular automata,DEC,spatially_explicit,required,yes,[S],representation
+Cellular automata,DEC,substrate,required,software,"discrete in space, time and state [S]",problem
+Cellular automata,EXP,system_structure,required,collective of units|dynamical substrate,[S],problem
+Cellular automata,EXP,interaction_scope,required,local,[S],problem
+Cellular automata,EXP,model_available,caution,yes|partial,"the local rule is the model, to be specified or found [S]",representation
+Cellular automata,GEN,objective_definable,required,explicit,target pattern stated as a loss for neural CA [S],problem
+Cellular automata,DEC,dynamics_knowledge,caution,known|partially known,rules for coordination must be found by search [S],representation
+Agent-based and individual-based models,EXP,system_structure,required,collective of units,identifiable entities [S],problem
+Agent-based and individual-based models,EXP,interaction_scope,caution,local|mixed,"local or networked interaction typical, global information possible [O]",problem
+Agent-based and individual-based models,EXP,model_available,caution,yes|partial,"entities, rules and schedule must be specifiable, if not yet modelled [S]",representation
+Agent-based and individual-based models,EXP,data_availability,caution,patterns-only|data-rich|sparse,observed patterns guide design and testing [S],problem
+Agent-based and individual-based models,EXP,system_scale,caution,small,many individuals computationally intensive [S],problem
+Swarm and collective systems,OPT,objective_definable,required,explicit,[S],problem
+Swarm and collective systems,OPT,solution_space,required,single optimum|multiple solutions,ACO and PSO also serve multimodal and multi-objective problems [O],problem
+Swarm and collective systems,DEC,system_structure,required,collective of units,many simple units [S],problem
+Swarm and collective systems,DEC,interaction_scope,required,local,local sensing and communication [S],problem
+Swarm and collective systems,DEC,substrate,required,software|physical,[S],problem
+Swarm and collective systems,DEC,agent_heterogeneity,caution,homogeneous,"simple identical units typical, heterogeneous swarms possible [O]",problem
+Swarm and collective systems,DEC,transfer_to_physical,caution,direct on hardware|no,"simulation-reality gap degrades performance, worse with many robots [S]",problem
+Swarm and collective systems,EXP,system_structure,required,collective of units,[S],problem
+Swarm and collective systems,EXP,interaction_scope,required,local,[S],problem
+Digital evolution and artificial ecosystems,EXP,objective_definable,caution,none,"selection emerges from local interactions; rewarded tasks are possible, an imposed objective is not the purpose [S]",problem
+Digital evolution and artificial ecosystems,EXP,system_structure,required,collective of units,self-replicating programs [S],problem
+Digital evolution and artificial ecosystems,DIV,objective_definable,required,none,no externally imposed objective [S],problem
+Digital evolution and artificial ecosystems,DIV,system_structure,required,collective of units,self-replicating programs [S],problem
+Digital evolution and artificial ecosystems,OPT,system_structure,required,collective of units,self-replicating programs [S],problem
+Digital evolution and artificial ecosystems,GEN,system_structure,required,collective of units,self-replicating programs [S],problem
+Developmental and generative systems,GEN,structural_regularity,caution,yes,"compact rules and CPPNs favour structures with repeated or symmetric components, not a requirement [S]",representation
+Developmental and generative systems,EXP,structural_regularity,caution,yes,compact rules suit structures with repeated components; CPPNs compose functions over coordinates [S],representation
+Developmental and generative systems,DIV,structural_regularity,caution,yes,compact rules suit structures with repeated components; CPPNs compose functions over coordinates [S],representation
+Developmental and generative systems,GEN,system_structure,required,single artefact,[S],problem
+Developmental and generative systems,GEN,solution_space,caution,multiple solutions|open-ended|behavioural diversity,"generated artefacts are usually many, a single best artefact is treated as optimisation [O]",problem
+Developmental and generative systems,GEN,evaluation_cost,caution,low|medium,evaluation must be affordable across many candidates [S],problem
+Developmental and generative systems,EXP,system_structure,required,single artefact|collective of units,growing structure or pattern [S],problem
+Reservoir computing,CMP,system_structure,required,dynamical substrate,[S],problem
+Reservoir computing,CMP,task_temporal,required,yes,[S],problem
+Reservoir computing,CMP,observability,required,full|partial,observable reservoir states [S],problem
+Reservoir computing,CMP,data_availability,required,data-rich|sparse,"a supervised training signal for the readout, however small [S]",problem
+Reservoir computing,CMP,substrate,required,software|physical,[S],problem
+Reservoir computing,CMP,noise_level,caution,low,physical reservoirs must be insensitive to noise [S],problem
+Reservoir computing,GEN,system_structure,required,dynamical substrate,[S],problem
+Reservoir computing,GEN,task_temporal,required,yes,[S],problem
+Reservoir computing,GEN,observability,required,full|partial,observable reservoir states [S],problem
+Reservoir computing,GEN,data_availability,required,data-rich|sparse,"a supervised training signal for the readout, however small [S]",problem
+Reservoir computing,GEN,substrate,required,software|physical,[S],problem
+Reservoir computing,GEN,noise_level,caution,low,physical reservoirs must be insensitive to noise [S],problem
+Morphological computation,DEC,system_structure,required,dynamical substrate,a body with exploitable dynamics [S],problem
+Morphological computation,DEC,substrate,required,physical|cyber-physical,[S],problem
+Morphological computation,DEC,precision_required,caution,low,control may be less precise [S],problem
+Morphological computation,DEC,task_temporal,required,yes,[S],problem
+Morphological computation,CMP,system_structure,required,dynamical substrate,a body with exploitable dynamics [S],problem
+Morphological computation,CMP,substrate,required,physical|cyber-physical,[S],problem
+Morphological computation,CMP,observability,required,full|partial,many diverse observable signals [S],problem
+Morphological computation,CMP,precision_required,caution,low,control may be less precise [S],problem
+Morphological computation,CMP,task_temporal,required,yes,[S],problem
+Morphological computation,CMP,data_availability,required,data-rich|sparse,a supervised target for the readout [S],problem

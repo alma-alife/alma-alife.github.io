@@ -1,0 +1,10 @@
+family,OPT,DIV,EXP,DEC,GEN,CMP
+Evolutionary computation,P,C,,,S,
+Evolutionary search for novelty and diversity,S,P,,,,
+Cellular automata,,,P,C,S,S
+Agent-based and individual-based models,,,P,,,
+Swarm and collective systems,P,,S,P,,
+Digital evolution and artificial ecosystems,C,S,P,,C,
+Developmental and generative systems,,C,S,,P,
+Reservoir computing,,,,,S,P
+Morphological computation,,,,P,,P

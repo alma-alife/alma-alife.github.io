@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALMA method assessment</title>
+<style>
+:root { --fg: #1a1a1a; --bg: #ffffff; --muted: #5f5f5f; --line: #dcdcdc; --ok: #2e7d32; --warn: #b26a00; --bad: #b71c1c; --grey: #777; --panel: #f4f4f4; --accent: #1a1a1a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fg: #e8e8e8; --bg: #141414; --muted: #a8a8a8; --line: #3a3a3a; --panel: #1e1e1e; --ok: #7bd389; --warn: #e3b25a; --bad: #ef7b7b; --grey: #999; --accent: #e8e8e8; } }
+:root[data-theme="dark"] { --fg: #e8e8e8; --bg: #141414; --muted: #a8a8a8; --line: #3a3a3a; --panel: #1e1e1e; --ok: #7bd389; --warn: #e3b25a; --bad: #ef7b7b; --grey: #999; --accent: #e8e8e8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 0 16px 48px; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 760px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 22px 0 6px; }
+header .brand { font-weight: 700; font-size: 1.05rem; }
+header .stepno { color: var(--muted); font-size: 0.9rem; }
+.progress { display: flex; gap: 4px; margin: 0 0 26px; }
+.progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.progress span.done { background: var(--accent); }
+h1 { font-size: 1.7rem; margin: 10px 0 14px; line-height: 1.25; }
+h2 { font-size: 1.45rem; margin: 0 0 8px; line-height: 1.3; }
+h3 { font-size: 1.05rem; margin: 28px 0 8px; }
+p { margin: 0 0 12px; }
+.lead { color: var(--muted); margin-bottom: 20px; }
+.step { display: none; } .step.active { display: block; }
+.q { padding: 16px 0 14px; border-top: 1px solid var(--line); }
+.q .question { font-weight: 600; margin-bottom: 4px; }
+.q .explain { color: var(--muted); font-size: 0.92rem; margin-bottom: 10px; }
+.q select { font: inherit; width: 100%; padding: 8px 10px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; }
+.subhead { margin: 22px 0 0; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.role { display: grid; grid-template-columns: 26px 1fr; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.role input { width: 20px; height: 20px; margin-top: 3px; }
+.role .title { font-weight: 600; }
+.role .explain { grid-column: 2; color: var(--muted); font-size: 0.92rem; }
+.nav { display: flex; gap: 10px; margin-top: 26px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 18px; }
+.spacer { flex: 1; }
+button { font: inherit; padding: 9px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+button.link { background: none; border: none; padding: 0; color: var(--muted); text-decoration: underline; }
+#status { color: var(--muted); font-size: 0.9rem; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 0 0 12px; }
+.card .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.card .name { font-weight: 600; font-size: 1.05rem; }
+.badge { font-size: 0.82rem; font-weight: 600; padding: 2px 9px; border-radius: 10px; border: 1px solid currentColor; white-space: nowrap; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .grey { color: var(--grey); }
+.card p { margin: 8px 0 0; }
+.card .why { color: var(--muted); font-size: 0.92rem; }
+.card ul { margin: 6px 0 0; padding-left: 18px; }
+.note { background: var(--panel); border-radius: 8px; padding: 12px 16px; margin: 0 0 12px; }
+.caselist .case { padding: 10px 0; border-top: 1px solid var(--line); }
+.caselist .case .t { font-weight: 600; }
+.caselist .case .m { color: var(--muted); font-size: 0.92rem; }
+details { margin-top: 18px; }
+summary { cursor: pointer; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; margin: 10px 0; }
+th, td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+pre { background: var(--panel); padding: 12px; border-radius: 6px; overflow: auto; font-size: 0.8rem; }
+.small { color: var(--muted); font-size: 0.85rem; }
+.radios { display: flex; flex-wrap: wrap; gap: 8px; }
+.radios label { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
+.radios label:has(input:checked) { border-color: var(--accent); background: var(--panel); }
+.radios input { margin: 0; }
+.rolerow { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); flex-wrap: wrap; }
+.rolerow .rname { font-weight: 600; font-size: 0.95rem; }
+.rolerow .rdetail { flex-basis: 100%; }
+.card details { margin-top: 8px; } .card summary { font-size: 0.9rem; }
+.about { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+.prelim { border-left: 4px solid var(--warn); }
+.clarify .group { margin: 8px 0 14px; }
+.clarify button.link { font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">ALMA</span><span class="stepno" id="stepno"></span></header>
+<div class="progress" id="progress" hidden></div>
+<div id="steps"></div>
+</main>
+<script src="texts.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const FILES = ['roles.csv', 'suitability.csv', 'family_properties.csv', 'case_data.csv', 'alife_filter.py'];
+const ROLE_SHORT = { OPT: 'optimisation', DIV: 'diversity and illumination', EXP: 'exploration and explanation', DEC: 'decentralised behaviour and embodied control', GEN: 'generation', CMP: 'computation in dynamical substrates' };
+const SECTION = { 'Evolutionary computation': '3.1', 'Evolutionary search for novelty and diversity': '3.2', 'Cellular automata': '3.3', 'Agent-based and individual-based models': '3.4', 'Swarm and collective systems': '3.5', 'Digital evolution and artificial ecosystems': '3.6', 'Developmental and generative systems': '3.7', 'Reservoir computing': '3.8', 'Morphological computation': '3.9' };
+const PAGES = [{ welcome: true }, ...STEPS];
+const NQ = STEPS.length - 1;
+const QUESTION = {}, PAGE_OF = {};
+STEPS.forEach((s, i) => { for (const [key, q, values, help] of (s.items || [])) { QUESTION[key] = { q, values: Object.fromEntries(values), help }; PAGE_OF[key] = i + 1; } });
+const $ = id => document.getElementById(id);
+let current = 0, pyodide, assess;
+
+function control(key, values) {
+  const short = values.length <= 3 && values.every(([v, t]) => t.length <= 40);
+  if (!short) return `<select name="${key}"><option value="">Leave open</option>${values.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
+  return `<div class="radios" data-name="${key}">` + [['', 'Leave open'], ...values].map(([v, t]) => `<label><input type="radio" name="${key}" value="${v}"${v === '' ? ' checked' : ''}> ${t}</label>`).join('') + '</div>';
+}
+
+function build() {
+  $('progress').innerHTML = STEPS.slice(0, NQ).map(() => '<span></span>').join('');
+  $('steps').innerHTML = PAGES.map((s, i) => {
+    let body, nav;
+    if (s.welcome) {
+      body = `<h1>Explore artificial life methods for your problem</h1>
+<p class="lead">Artificial life offers a wide range of computational approaches, from evolutionary algorithms and swarm systems to cellular automata and physical computing. But which of these approaches could be useful for your problem?</p>
+<p>ALMA helps you explore this question. Describe what you want to achieve, what you know about your system and the constraints you face. Based on published research and documented applications, ALMA shows which methods may be suitable, where difficulties could arise and what you may still need to consider.</p>
+<p class="small">ALMA supports method selection but does not rank methods or guarantee their suitability. It is based on the accompanying research paper, with all assessment calculations performed in your browser.</p>`;
+      nav = `<div class="nav"><button type="button" class="primary" data-go="1">Start assessment</button><button type="button" id="example1">View worked example</button><span class="spacer"></span><span id="status">Loading, a few seconds on first use.</span></div>
+<div class="about"><strong>About ALMA.</strong> The assessment compares a stated problem with role-specific applicability conditions of nine method families derived from literature, and with twenty-one documented applications from autonomous and robotic systems, biomedical and life sciences, unconventional computing substrates and games. It is described in <em>ALMA: Artificial Life Method Assessment for Practitioners and Researchers</em> (Frischknecht-Gruber, Senn, Reif and Fischer, Frontiers in Complex Systems, submitted). This page runs the released script <a href="data/alife_filter.py">alife_filter.py</a> unchanged on the data files <a href="data/case_data.csv">case_data.csv</a>, <a href="data/family_properties.csv">family_properties.csv</a>, <a href="data/roles.csv">roles.csv</a> and <a href="data/suitability.csv">suitability.csv</a>. Nothing you enter leaves your browser.</div>`;
+    } else if (s.roles) {
+      body = `<h2>${s.title}</h2><p class="lead">${s.intro}</p>` + ROLES.map(([code, title, help]) =>
+        `<label class="role"><input type="checkbox" name="roles" value="${code}"><span class="title">${title}</span><span class="explain">${help}</span></label>`).join('');
+    } else if (s.items) {
+      const groups = s.key === 'operational' ? [['Operation', 0, 4], ['Requirements', 4, 9]] : [[null, 0, s.items.length]];
+      body = `<h2>${s.title}</h2><p class="lead">${s.intro}</p>` + groups.map(([g, a, b]) => (g ? `<div class="subhead">${g}</div>` : '') + s.items.slice(a, b).map(([key, q, values, help]) =>
+        `<div class="q" id="q_${key}"><div class="question">${q}</div><div class="explain">${help}</div>${control(key, values)}</div>`).join('')).join('');
+    } else {
+      body = `<h2>${s.title}</h2><div id="resultbody"></div>`;
+    }
+    if (!nav) nav = s.results
+      ? `<div class="nav"><button type="button" data-go="${i - 1}">Back</button><button type="button" id="restart">Start again</button></div>`
+      : `<div class="nav"><button type="button" data-go="${i - 1}">Back</button><span class="spacer"></span><button type="button" class="primary" data-go="${i + 1}">${i === PAGES.length - 2 ? 'Show assessment' : 'Next'}</button></div>`;
+    return `<section class="step" data-step="${i}">${body}${nav}</section>`;
+  }).join('');
+  document.querySelectorAll('button[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+  $('restart').addEventListener('click', () => { fill({}); go(0); });
+  $('example1').addEventListener('click', async () => { fill(await (await fetch('examples/example_adas.json')).json()); go(PAGES.length - 1); });
+  show(0);
+}
+
+function show(i) {
+  current = i;
+  document.querySelectorAll('.step').forEach((s, k) => s.classList.toggle('active', k === i));
+  const inQ = i >= 1 && i <= NQ;
+  $('progress').hidden = !inQ;
+  document.querySelectorAll('#progress span').forEach((s, k) => s.classList.toggle('done', k < i));
+  $('stepno').textContent = inQ ? `Step ${i} of ${NQ}` : i > NQ ? 'Assessment' : '';
+  window.scrollTo({ top: 0 });
+}
+
+function go(i) { if (i === PAGES.length - 1) render(); show(i); }
+
+function getValue(key) {
+  const sel = document.querySelector(`select[name="${key}"]`);
+  if (sel) return sel.value;
+  const r = document.querySelector(`input[name="${key}"]:checked`);
+  return r ? r.value : '';
+}
+
+function setValue(key, v) {
+  const sel = document.querySelector(`select[name="${key}"]`);
+  if (sel) { sel.value = v || ''; return; }
+  document.querySelectorAll(`input[name="${key}"]`).forEach(r => r.checked = r.value === (v || ''));
+}
+
+function read() {
+  const answers = {};
+  const roles = [...document.querySelectorAll('input[name=roles]:checked')].map(e => e.value);
+  if (roles.length) answers.roles = roles;
+  for (const key of Object.keys(QUESTION)) { const v = getValue(key); if (v) answers[key] = v; }
+  return answers;
+}
+
+function fill(answers) {
+  for (const cb of document.querySelectorAll('input[name=roles]')) cb.checked = (answers.roles || []).includes(cb.value);
+  for (const key of Object.keys(QUESTION)) setValue(key, answers[key]);
+}
+
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const clean = t => t.replace(/\s*\[[SO]\]/g, '').replace(/;\s*/g, ', ').replace(/_/g, ' ').trim();
+const valueText = (key, v) => (QUESTION[key] && QUESTION[key].values[v]) || v;
+const allowedText = (key, allowed) => allowed.split('|').map(v => valueText(key, v)).join(' or ');
+
+function parseRule(text) {
+  const m = text.match(/^(\w+) = (.+?) \(needs (.+?), (problem|representation): ?(.*)\)$/);
+  return m ? { key: m[1], value: m[2], allowed: m[3], concerns: m[4], note: clean(m[5]) } : null;
+}
+
+function conflictSentence(r) {
+  const Q = QUESTION[r.key];
+  let s = Q ? `It needs the answer to "${Q.q}" to be ${allowedText(r.key, r.allowed)}` : `It needs ${INDICATORS[r.key] || r.key} to be ${allowedText(r.key, r.allowed)}`;
+  if (r.note) s += ` (${r.note})`;
+  s += `. You answered: ${valueText(r.key, r.value)}.`;
+  if (r.concerns === 'representation') s += ' This concerns how you would model the problem rather than the problem itself, so it says what the modelling would have to provide.';
+  return s;
+}
+
+function cautionSentence(r) {
+  const Q = QUESTION[r.key];
+  let s = Q ? `You answered "${valueText(r.key, r.value)}" to "${Q.q}"` : `${INDICATORS[r.key] || r.key} is ${valueText(r.key, r.value)}`;
+  return s + (r.note ? `. The literature reports reduced performance or added effort here: ${r.note}.` : '. The literature reports reduced performance or added effort here.');
+}
+
+const LEVEL = { P: 'primary role', S: 'supported role', C: 'conditional role' };
+const RANK = { 'compatible': 0, 'compatible with cautions': 1, 'not enough information': 2, 'conflicts': 3 };
+const STATUS_TEXT = { 'compatible': ['Compatible with what you stated', 'ok'], 'compatible with cautions': ['Compatible, with documented difficulties', 'warn'], 'not enough information': ['Not enough information yet', 'grey'], 'conflicts': ['Not compatible with what you stated', 'bad'] };
+
+function render() {
+  const box = $('resultbody');
+  if (!assess) { box.innerHTML = '<p>Still loading, a few seconds on first use. Press Back and then Show assessment again.</p>'; return; }
+  const answers = read();
+  const keys = Object.keys(answers).filter(k => k !== 'roles' && !['not applicable', 'not reported'].includes(answers[k]));
+  if (!keys.length && !answers.roles) { box.innerHTML = '<p>You have not stated anything yet, so nothing can be assessed. Go back and answer at least what the method should do or what kind of result you need.</p>'; return; }
+  const res = JSON.parse(assess(JSON.stringify(answers)));
+  for (const f of res.families) if (f[2].checked === 0) f[2].status = 'not enough information';
+  const byFamily = new Map();
+  for (const [family, role, v] of res.families) { if (!byFamily.has(family)) byFamily.set(family, []); byFamily.get(family).push([role, v]); }
+  const families = [...byFamily.entries()].map(([family, roles]) => [family, roles, Math.min(...roles.map(r => RANK[r[1].status]))]).sort((a, b) => a[2] - b[2] || a[0].localeCompare(b[0]));
+  const nOK = res.families.filter(f => RANK[f[2].status] <= 1).length;
+  let h = '';
+  if (keys.length < 5) h += `<div class="note prelim"><strong>Preliminary assessment, ${keys.length} of 33 properties provided.</strong> With so few properties provided, the assessment remains preliminary. Some families may already conflict with your requirements, while most other conditions remain unchecked.</div>`;
+  h += `<p class="lead">You stated ${keys.length} of 33 properties${answers.roles ? ' and asked for ' + answers.roles.map(r => ROLE_SHORT[r]).join(' and ') : ', without choosing a purpose, so every purpose is assessed'}. ` +
+    `${nOK} family and purpose combination${nOK === 1 ? ' is' : 's are'} compatible with what you stated. Compatible means that none of the checked conditions contradicts your statements, not that suitability is proven. Open conditions are listed with each family.</p>`;
+  for (const [family, roles] of families) {
+    const F = FAMILIES[family];
+    roles.sort((a, b) => RANK[a[1].status] - RANK[b[1].status]);
+    const best = STATUS_TEXT[roles[0][1].status];
+    const requested = answers.roles || roles.map(r => r[0]);
+    const okRoles = roles.filter(r => RANK[r[1].status] <= 1).length;
+    const unknownRoles = roles.filter(r => r[1].status === 'not enough information').length;
+    const missing = requested.filter(r => !roles.some(x => x[0] === r));
+    let badge;
+    if (requested.length === 1 && roles.length === 1) badge = best;
+    else if (okRoles > 0) badge = [`Compatible for ${okRoles} of ${requested.length} requested purposes`, okRoles === requested.length ? best[1] : 'warn'];
+    else if (unknownRoles === roles.length) badge = ['Not enough information yet', 'grey'];
+    else if (unknownRoles > 0) badge = ['Not compatible for some purposes, not enough information for others', 'bad'];
+    else badge = ['Not compatible for any requested purpose', 'bad'];
+    h += `<div class="card"><div class="head"><span class="name">${family}</span><span class="badge ${badge[1]}">${badge[0]}</span></div><p>${F.what}</p>`;
+    if (missing.length) h += `<div class="small">Not described in the literature for ${missing.map(r => ROLE_SHORT[r]).join(' or ')}, so not assessed for ${missing.length > 1 ? 'these purposes' : 'this purpose'}.</div>`;
+    for (const [role, v] of roles) {
+      const st = STATUS_TEXT[v.status];
+      const open = v['not assessed'].length;
+      h += `<div class="rolerow"><span class="rname">${ROLE_SHORT[role]} <span class="small">(${LEVEL[v.level] || v.level} in the literature)</span></span>${roles.length > 1 ? `<span class="${st[1]}">${st[0]}</span>` : ''}<div class="rdetail">`;
+      if (v.conflicts.length) h += '<ul class="small">' + v.conflicts.map(t => { const r = parseRule(t); return `<li>${esc(r ? conflictSentence(r) : clean(t))}</li>`; }).join('') + '</ul>';
+      if (v.cautions.length) h += '<ul class="small">' + v.cautions.map(t => { const r = parseRule(t); return `<li>${esc(r ? cautionSentence(r) : clean(t))}</li>`; }).join('') + '</ul>';
+      if (open) h += `<div class="small">${open} condition${open > 1 ? 's' : ''} neither confirmed nor violated, because you left the question open: ${v['not assessed'].map(k => INDICATORS[k] || k).join(', ')}.</div>`;
+      else if (!v.conflicts.length && !v.cautions.length) h += `<div class="small">All ${v.checked} conditions of this family for this purpose were checked.</div>`;
+      h += '</div></div>';
+    }
+    h += `<details><summary>About this method</summary><p>${F.needs}</p><p class="why">${F.limits}</p><p class="small">Further reading: ALMA paper, Section ${SECTION[family]}, and the detailed description in the Supplementary Material.</p></details></div>`;
+  }
+  if (res.feasibility.length) {
+    h += '<h3>Practical considerations for your application</h3>';
+    for (const t of res.feasibility) {
+      const tr = FEASIBILITY.find(([re]) => re.test(t));
+      const cases = (t.match(/\(cases ([^)]*)\)/) || [])[1];
+      const fams = (t.match(/^operation online or in real time: (.+?) compute offline/) || [])[1];
+      h += `<div class="note">${esc(tr ? tr[1] : clean(t))}${fams ? ` This applies to ${esc(fams)}.` : ''}${cases ? ` <span class="small">Documented in cases ${cases}.</span>` : ''}</div>`;
+    }
+  }
+  const openAll = new Map();
+  for (const [family, role, v] of res.families) if (v.status !== 'conflicts') for (const k of v['not assessed']) { if (!openAll.has(k)) openAll.set(k, new Set()); openAll.get(k).add(family); }
+  if (openAll.size) {
+    h += '<h3>What you could still clarify</h3><p class="small">Questions you left open that a compatible family has a condition on. Answering them makes the assessment of that family more complete.</p><div class="clarify">';
+    for (let p = 1; p <= NQ; p++) {
+      const ks = [...openAll.keys()].filter(k => PAGE_OF[k] === p);
+      if (!ks.length) continue;
+      h += `<div class="group"><div class="subhead">${STEPS[p - 1].title} <button type="button" class="link" data-go="${p}">go to these questions</button></div>` + ks.map(k => `<div class="small"><strong>${esc(QUESTION[k].q)}</strong> Relevant to assessing ${[...openAll.get(k)].map(f => FAMILIES[f].short).join(', ')}.</div>`).join('') + '</div>';
+    }
+    h += '</div>';
+  }
+  const near = res.cases.filter(c => c[4] > 0).slice(0, 5);
+  if (near.length) {
+    h += '<h3>Documented applications closest to your conditions</h3><p class="small">Ranked by the share of your stated properties on which the application agrees, with the number of properties compared. A near case is evidence for one application under conditions like yours, not a rule. Identifiers refer to Section 5 of the paper.</p><div class="caselist">';
+    for (const [id, family, roles, matched, total] of near) {
+      const C = CASES[id] || [id, ''];
+      h += `<div class="case"><div class="t">${id}: ${C[0]}</div><div class="m">${C[1]}. ${FAMILIES[family].short}, ${roles.split('+').map(r => ROLE_SHORT[r]).join(' with ')}. ${total === 1 && answers.roles ? (matched ? 'Matched by purpose only, no properties compared yet.' : 'Differs in purpose, no properties compared yet.') : `Agrees on ${matched} of ${total} stated properties${answers.roles ? ', the requested purpose counting as one' : ''}.`}</div></div>`;
+    }
+    h += '</div>';
+  }
+  const combos = res.combinations.filter(t => !/^[A-D]\d+:/.test(t));
+  if (combos.length) h += '<h3>Possible combinations under the stated conditions</h3><p class="small">Families or pairs of families without conflict for every requested purpose. These are possibilities under the conditions stated so far, not validated solutions.</p><ul>' + combos.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
+  h += '<details><summary>Expert view: full conditions, all cases and your answers as JSON</summary>';
+  h += '<table><thead><tr><th>Family</th><th>Role</th><th>Level</th><th>Status</th><th>Conditions</th></tr></thead><tbody>';
+  for (const [family, role, v] of res.families) {
+    const notes = [...v.conflicts.map(t => 'conflict: ' + t), ...v.cautions.map(t => 'caution: ' + t)];
+    if (v['not assessed'].length) notes.push('not assessed: ' + v['not assessed'].join(', '));
+    h += `<tr><td>${family}</td><td>${role}</td><td>${v.level}</td><td>${v.status}</td><td>${notes.map(esc).join('<br>')}</td></tr>`;
+  }
+  h += '</tbody></table><p class="small">Level: P primary, S supported, C conditional, as in Table 3 of the paper. Conditions are quoted from suitability.csv, [S] stated in the literature, [O] derived.</p>';
+  h += '<table><thead><tr><th>Case</th><th>Family</th><th>Roles</th><th>Match</th><th>Limitations reported</th></tr></thead><tbody>';
+  for (const [id, family, roles, matched, total, limits] of res.cases) h += `<tr><td>${id}</td><td>${family}</td><td>${roles}</td><td>${matched}/${total}</td><td>${esc(limits)}</td></tr>`;
+  h += '</tbody></table>';
+  h += '<p class="small">Rerun with the script: <code>python data/alife_filter.py answers.json</code></p><pre>' + esc(JSON.stringify(answers, null, 2)) + '</pre></details>';
+  box.innerHTML = h;
+  box.querySelectorAll('button[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+}
+
+async function init() {
+  build();
+  pyodide = await loadPyodide();
+  for (const name of FILES) pyodide.FS.writeFile('/home/pyodide/' + name, await (await fetch('data/' + name)).text());
+  await pyodide.runPythonAsync(`
+import sys, json
+sys.path.insert(0, '/home/pyodide')
+import alife_filter
+TOTAL = {}
+for r in alife_filter.DATA['rules']:
+    TOTAL[(r['family'], r['role'])] = TOTAL.get((r['family'], r['role']), 0) + 1
+def run(answers_json):
+    res = alife_filter.assess(json.loads(answers_json))
+    fams = []
+    for (f, r), v in res['families'].items():
+        v['checked'] = TOTAL.get((f, r), 0) - len(v['not assessed'])
+        fams.append([f, r, v])
+    res['families'] = fams
+    return json.dumps(res)
+`);
+  assess = pyodide.globals.get('run');
+  $('status').textContent = '';
+  if (current === PAGES.length - 1) render();
+}
+init().catch(err => { $('status').textContent = 'The runtime could not be loaded: ' + err; });
+</script>
+</body>
+</html>
